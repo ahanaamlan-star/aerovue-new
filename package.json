@@ -1,0 +1,44 @@
+{
+  "name": "aerovue",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "predev": "node scripts/copy-ocr-assets.mjs",
+    "build": "vite build",
+    "prebuild": "node scripts/copy-ocr-assets.mjs",
+    "preview": "vite preview --port=4173",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist public/tesseract"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tensorflow-models/coco-ssd": "^2.2.3",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "tesseract.js": "^7.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  },
+  "description": "AEROVUE \u2014 AI-Powered Aerial Discrepancy Intelligence (A.U.D.I.T. challenge prototype). Real in-browser computer vision + OCR, discrepancy reasoning, confidence & risk scoring.",
+  "author": "Ahana Amlan Sahoo",
+  "engines": {
+    "node": ">=20.19"
+  }
+}
