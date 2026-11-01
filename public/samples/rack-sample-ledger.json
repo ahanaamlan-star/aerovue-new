@@ -1,0 +1,104 @@
+{
+  "rows": 3,
+  "cols": 5,
+  "note": "Expected ledger for rack-reference.jpg (3 shelves x 5 bins). Grid ROI: x 3.1%-96.9%, y 4.7%-95.3%, label strip 20%.",
+  "bins": [
+    {
+      "bin": "V01-01",
+      "sku": "SKU-V102",
+      "qty": 4
+    },
+    {
+      "bin": "V01-02",
+      "sku": "SKU-V105",
+      "qty": 2
+    },
+    {
+      "bin": "V01-03",
+      "sku": "SKU-V103",
+      "qty": 3
+    },
+    {
+      "bin": "V01-04",
+      "sku": "SKU-V106",
+      "qty": 4
+    },
+    {
+      "bin": "V01-05",
+      "sku": "SKU-V107",
+      "qty": 3
+    },
+    {
+      "bin": "V02-01",
+      "sku": "SKU-V107",
+      "qty": 2
+    },
+    {
+      "bin": "V02-02",
+      "sku": "SKU-V101",
+      "qty": 2
+    },
+    {
+      "bin": "V02-03",
+      "sku": "SKU-V101",
+      "qty": 2
+    },
+    {
+      "bin": "V02-04",
+      "sku": "SKU-V102",
+      "qty": 3
+    },
+    {
+      "bin": "V02-05",
+      "sku": "SKU-V104",
+      "qty": 3
+    },
+    {
+      "bin": "V03-01",
+      "sku": "SKU-V103",
+      "qty": 2
+    },
+    {
+      "bin": "V03-02",
+      "sku": "SKU-V101",
+      "qty": 3
+    },
+    {
+      "bin": "V03-03",
+      "sku": "SKU-V103",
+      "qty": 4
+    },
+    {
+      "bin": "V03-04",
+      "sku": null,
+      "qty": 0
+    },
+    {
+      "bin": "V03-05",
+      "sku": "SKU-V101",
+      "qty": 3
+    }
+  ],
+  "hiddenFaults": [
+    {
+      "kind": "WRONG_LOCATION",
+      "binCode": "V03-02",
+      "detail": "SKU-V104 stocked where SKU-V101 belongs"
+    },
+    {
+      "kind": "LABEL_MISMATCH",
+      "binCode": "V01-04",
+      "detail": "Shelf label reads SKU-V107, ledger expects SKU-V106"
+    },
+    {
+      "kind": "LABEL_MISMATCH",
+      "binCode": "V01-02",
+      "detail": "Shelf label reads SKU-V103, ledger expects SKU-V105"
+    },
+    {
+      "kind": "LABEL_MISMATCH",
+      "binCode": "V03-01",
+      "detail": "Shelf label reads SKU-V105, ledger expects SKU-V103"
+    }
+  ]
+}

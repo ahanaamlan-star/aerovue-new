@@ -1,0 +1,12 @@
+sku,name,category,expectedQuantity,warehouse,zone,rack,shelf,bin,criticality,unitValueUsd,reorderThreshold
+SKU-A101,"Precision Planetary Gear Assembly 42mm","Mechanical Actuators",10,WH-01,Zone A,Rack A01,1,Bin 01,HIGH,145,5
+SKU-A102,"Industrial Micro-Inverter 24V/10A Module","Power Electronics",15,WH-01,Zone A,Rack A01,1,Bin 02,HIGH,210,8
+SKU-A103,"Sensirion Industrial Differential Flow Transducer","Telemetry Sensors",6,WH-01,Zone A,Rack A01,2,Bin 03,MEDIUM,85,3
+SKU-A104,"Shielded Gigabit Ethernet Industrial Cable 50m","Cabling & Harness",18,WH-01,Zone A,Rack A02,1,Bin 01,LOW,38,10
+SKU-A105,"High-Torque NEMA 23 Stepper Motor Dual-Shaft","Robotics Drives",14,WH-01,Zone A,Rack A02,1,Bin 02,HIGH,95,6
+SKU-B201,"Avionics Flight Computer Core Module ARM-M7","Avionics & Processing",12,WH-01,Zone B,Rack B01,1,Bin 01,MISSION_CRITICAL,620,4
+SKU-B202,"Lithium Polymer 6S 10000mAh Battery Pack","Energy Storage",8,WH-01,Zone B,Rack B01,1,Bin 02,HIGH,180,4
+SKU-B203,"Carbon Fiber Propeller Pair 15x5.5 Folding","Aero Propulsion",25,WH-01,Zone B,Rack B02,1,Bin 03,LOW,45,12
+SKU-B204,"Digital Airspeed Pitot-Static Sensor Probe","Avionics Sensors",12,WH-01,Zone B,Rack B02,2,Bin 04,MEDIUM,110,5
+SKU-C301,"Titanium Fastener Array M4 DIN 912 Hex","Airframe Hardware",20,WH-01,Zone C,Rack C01,1,Bin 01,LOW,28,10
+SKU-C302,"Laser Rangefinder Lidar 40m I2C/UART","Perception Sensors",14,WH-01,Zone C,Rack C01,1,Bin 02,HIGH,310,5
