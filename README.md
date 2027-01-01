@@ -1,21 +1,97 @@
-# AEROVUE — AI-Powered Aerial Discrepancy Intelligence
+<p align="center">
+  <a href="https://aerovue.netlify.app/"><img src="docs/banner.svg" alt="AeroVue: AI-powered aerial discrepancy intelligence. A drone scans warehouse racks and flags a low count, a missing item and a wrong item." width="100%"></a>
+</p>
 
-> **See Beyond. Detect Smarter.**
-> Prototype for **A.U.D.I.T. — Autonomous UAV Discrepancy Identification Trials** · SEVA FIRST Innovation Challenge 2026
-> Innovator: **Ahana Amlan Sahoo**
+<p align="center">
+  <b><a href="https://aerovue.netlify.app/">Live demo</a></b> &nbsp;·&nbsp;
+  <a href="#see-it-work">See it work</a> &nbsp;·&nbsp;
+  <a href="#measured-results">Results</a> &nbsp;·&nbsp;
+  <a href="#run-it-locally">Run it locally</a> &nbsp;·&nbsp;
+  <a href="https://ahana-sahoo-portfolio.vercel.app">My portfolio</a>
+</p>
 
-AEROVUE turns rack-face imagery (from a UAV, a phone or a webcam) into **actionable discrepancy intelligence**:
-*what* is wrong, *where*, *since when*, *how sure* the system is, *how urgent* it is — with visual evidence and a human sign-off trail.
+**AeroVue finds the gap between what a warehouse thinks it has and what is actually on the shelf.** It takes rack photos from a drone, phone or webcam, and reports what is wrong, where, for how long, how sure it is and how urgent it is. Every finding comes with picture evidence, and a person signs it off.
 
+I built it on my own for the **A.U.D.I.T.** challenge (Autonomous UAV Discrepancy Identification Trials) in the SEVA FIRST Innovation Challenge 2026. The vision and reasoning run for real in your browser. The drone flight is simulated.
+
+## See it work
+
+### Fly the mission in 3D
+
+<p align="center">
+  <img src="docs/uav-mission.gif" alt="A simulated drone sweeps the racks of a 3D warehouse. Its camera cone moves from bin to bin while coverage and battery update." width="100%">
+</p>
+
+The warehouse is built from the live stock records. Change the drone's distance or camera angle, and the flight path, number of passes and mission time are worked out again.
+
+### Find the faults
+
+<p align="center">
+  <img src="docs/live-vision-lab.png" alt="Live Vision Lab: a rack with five flagged bins, the findings list, timings, and accuracy against hidden ground truth." width="100%">
+</p>
+
+The Live Vision Lab draws a rack with hidden faults, analyses the pixels, and then scores itself against the answers it wasn't shown.
+
+### Check the evidence
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/evidence.png" alt="Evidence for one bin: the reference shows SKU-V101, and the current scan shows SKU-V107 in its place." width="100%"></td>
+<td width="50%" valign="top">
+
+**Right shelf label, wrong product.**
+
+This bin should hold four of SKU-V101. The count is still four, so counting alone would miss it. AeroVue notices that the items look like SKU-V107 and flags a wrong location.
+
+Each finding shows:
+- the before and after pictures
+- expected and observed stock
+- the label it read
+- how confident it is, and why
+
+You can then confirm it, dismiss it or ask for a re-scan.
+
+</td>
+</tr>
+</table>
+
+### Deal with the worst first
+
+<p align="center">
+  <img src="docs/discrepancies.png" alt="Discrepancy table ranked by risk, with expected and observed counts, confidence and lifecycle status." width="100%">
+</p>
+
+Findings are ranked by risk. If the same fault turns up in a second scan, it is marked persistent and moves up the list. Reports export to PDF, CSV and JSON.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["<b>Sense</b><br/>reference and<br/>current frames"] --> B["<b>Detect</b><br/>segment, count,<br/>read labels"]
+    B --> C["<b>Correlate</b><br/>objects to bins,<br/>bins to SKUs"]
+    C --> D["<b>Assess</b><br/>confidence across<br/>three passes"]
+    D --> E["<b>Decide</b><br/>risk, evidence,<br/>human sign-off"]
 ```
-SENSE  →  DETECT  →  CORRELATE  →  ASSESS  →  DECIDE
-frames    segment     objects→bins   confidence   risk-ranked queue
-          count·OCR   SKU matching   multi-frame  evidence · sign-off
-```
 
----
+| Score | Formula |
+|---|---|
+| **Confidence** | `w1 · vision + w2 · spatial + w3 · temporal` |
+| **Risk** | `severity × confidence × persistence` |
+| **Camera footprint** | `width = 2D · tan(HFOV / 2)`, `length = 2D · tan(VFOV / 2)` |
 
 ## What is real and what is simulated
+
+| Real, computed in your browser | Simulated or not done yet |
+|---|---|
+| Segmentation, object counting and SKU matching | Drone flight, telemetry and mission planner |
+| Shelf-label reading (Tesseract, works offline) | The demo warehouse, WH-01 |
+| Three-pass confirmation and change heat-map | The sample detections on the Scan Analysis page |
+| Confidence, risk and persistence scoring | Testing in a physical warehouse |
+| Accuracy and timing measurements | |
+
+<details>
+<summary><b>Full capability list</b></summary>
+<br>
 
 | Capability | Status | Where |
 |---|---|---|
@@ -36,104 +112,57 @@ frames    segment     objects→bins   confidence   risk-ranked queue
 | UAV flight, telemetry, mission planner, demo warehouse WH-01 | **Simulated** (clearly labelled) | Mission Planner, Overview, Simulation Lab |
 | Field validation in a physical warehouse | **Not yet done** — on the 75-day plan | — |
 
-Nothing in the Live Vision path uses mock data: every count, confidence, OCR read and latency is computed when you press **Run**.
+</details>
 
----
+## Measured results
 
-## Measured results (synthetic benchmark, reproducible seeds)
+Each test rack has 18 bins and 5 hidden faults. "Stress" adds noise, glare, hanging cables, blur, camera shake and blocked views.
 
-3 × 6 racks, 5 hidden faults each (missing item, quantity shortfall/surplus, wrong location, unexpected item, label mismatch). "Stress" adds sensor noise, exposure shifts, camera shake, glare, hanging cables, partial occluders and blur.
+| Stress | Passes | Racks | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| 0% | 1 | 24 | 100% | 100% | 100% |
+| 50% | 1 | 24 | 77.6% | 98.3% | 86.8% |
+| 50% | **3** | 24 | **93.7%** | **99.2%** | **96.4%** |
+| 100% | 1 | 24 | 63.9% | 97.5% | 77.2% |
+| 100% | 3 | 24 | 69.8% | 98.3% | 81.7% |
+| 25%, with label reading | 3 | 8 | 100% | 87.5% | 93.3% |
 
-| Stress | Passes | OCR | Racks | Bins scored | Precision | Recall | F1 | Type accuracy | Latency / rack |
-|---|---|---|---|---|---|---|---|---|---|
-| 0% | 1 | – | 24 | 432 | 100% | 100% | 100% | 100% | ~0.2 s |
-| 50% | 1 | – | 24 | 432 | 77.6% | 98.3% | 86.8% | 95.8% | ~0.2 s |
-| 50% | **3** | – | 24 | 432 | **93.7%** | **99.2%** | **96.4%** | 100% | ~0.6 s |
-| 100% | 1 | – | 24 | 432 | 63.9% | 97.5% | 77.2% | 94.9% | ~0.2 s |
-| 100% | 3 | – | 24 | 432 | 69.8% | 98.3% | 81.7% | 98.3% | ~0.6 s |
-| 25% | 3 | ✓ | 8 | 144 | 100% | 87.5% | 93.3% | 100% | ~1.1 s |
+- **It rarely misses a real fault.** Recall stays at 97.5% or higher without label reading.
+- **Looking three times cuts false alarms.** At 50% stress, precision rises from 77.6% to 93.7%.
+- **Heavy clutter is still hard.** At 100% stress, about three in ten flags are false alarms, so unsure findings go to a person.
 
-**Takeaways:** the pipeline rarely misses a real fault (recall ≥ 97.5% without OCR). False alarms rise under heavy occlusion. Multi-frame confirmation cuts them sharply (precision 77.6% → 93.7% at 50% stress). Low-confidence findings are routed to a human automatically. Measured on a laptop CPU in Chromium. Re-run it yourself in **Live Vision Lab → Run Benchmark**.
+These are synthetic racks, not warehouse accuracy claims. The scenes are seeded, so you can repeat the test: **Live Vision Lab → Run Benchmark**.
 
-> Synthetic benchmark ≠ field validation. These numbers show the reasoning pipeline works and how it degrades. They are not warehouse accuracy claims.
+## Try it in two minutes
 
----
+1. Open the **[live demo](https://aerovue.netlify.app/)** and go to **Digital Twin 3D**. Set the replay speed to 6× or more and press **Launch UAV Mission**.
+2. Go to **Live Vision Lab** and press **Run AeroVue Pipeline**. Click any flagged bin to see its evidence.
+3. Press **Commit to Mission Ledger** and open **Discrepancies** to see your findings ranked by risk.
+4. Raise the **field stress**, make a new scene, and compare 1 pass with 3 passes.
+5. Switch to **Photo / Camera** and load the sample pair, or photograph your own shelf twice.
 
-## Run locally
+## Run it locally
 
-Requirements: **Node.js 20.19+** (22 recommended).
+You need Node.js 20.19 or newer.
 
 ```bash
+git clone https://github.com/ahanaamlan-star/aerovue-new.git
+cd aerovue-new
 npm install
 npm run dev        # http://localhost:3000
 ```
 
-`npm run dev` / `npm run build` automatically copy the OCR engine (`tesseract.js` worker, WASM core, English model) from `node_modules` into `public/tesseract/` so label reading works offline.
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build in `dist/` |
+| `npm run preview` | Serves that build at http://localhost:4173 |
+| `npm run lint` | TypeScript type check |
 
-Other scripts:
+The label reader is copied out of `node_modules` automatically, so it works offline. To deploy, import the repo in Netlify: `netlify.toml` already has the settings.
 
-```bash
-npm run build      # production build → dist/
-npm run preview    # serve the production build at http://localhost:4173
-npm run lint       # TypeScript type-check
-```
-
----
-
-## Put it on GitHub
-
-```bash
-git init
-git add .
-git commit -m "AEROVUE prototype"
-git branch -M main
-git remote add origin https://github.com/<your-username>/aerovue.git
-git push -u origin main
-```
-
-`node_modules/`, `dist/` and the generated `public/tesseract/` are git-ignored, so the repository stays small.
-
-## Deploy on Netlify
-
-**Option A — from GitHub (recommended, auto-deploys on every push)**
-1. Netlify → **Add new site → Import an existing project → GitHub** → choose the repo.
-2. Netlify reads `netlify.toml` automatically: build command `npm run build`, publish directory `dist`, Node 22.
-3. Click **Deploy**. Done. The site is served over HTTPS, so the webcam capture works.
-
-**Option B — drag & drop**
-1. `npm install && npm run build`
-2. Drag the `dist/` folder onto <https://app.netlify.com/drop>.
-
----
-
-## 3D Digital Twin
-
-Open **Digital Twin 3D** in the sidebar.
-
-- The warehouse is generated from whatever is in the mission ledger: the demo WH-01 facility, or the rack you just scanned in the Live Vision Lab. Every rack, shelf and bin is placed from its zone, rack, shelf and bin number.
-- Bins glow by status (normal / warning / high risk / critical, with critical bins pulsing). Missing stock shows as a red "ghost" of the expected boxes. **Risk heat** shades every bin by its risk score.
-- **Launch UAV mission** flies a serpentine rack-face sweep. The camera cone and footprint are sized live from the deck's coverage model: change **stand-off D** or **HFOV** and the cone, the number of passes, the path length and the mission time re-plan instantly.
-- As the footprint covers a flagged bin it appears under **In-flight detections**. Click one to jump to its evidence.
-- **Follow UAV** gives a chase camera. Orbit, zoom and click any bin to see expected vs observed, the Live Vision evidence crop, and a link to the discrepancy.
-
-## 2-minute judge demo
-
-0. **Digital Twin 3D** → *Launch UAV mission* (set replay speed to 6–8×) and let it report anomalies in flight.
-1. **Overview** → click the green *Live Vision Lab* banner.
-2. **Run AEROVUE Pipeline.** Watch SENSE → DECIDE. Flagged bins light up by type. Accuracy vs hidden ground truth appears on the right.
-3. Click a flagged bin → reference vs current crops, counts, OCR read, confidence.
-4. **Commit to Mission Ledger** → **Open Discrepancy Queue**. Real findings are now risk-ranked alongside the rest.
-5. **Scan Analysis** → Evidence Workspace: confidence stack, explanation, **Confirm / Dismiss / Re-scan** (persists across reloads).
-6. **Evidence Report (PDF)** on the Discrepancies page → printable audit dossier.
-7. Commit a second scan of the same rack → the Discrepancies page shows the findings as **PERSISTENT** with higher risk. Then **View in 3D twin** to fly the mission over the rack you just scanned.
-8. Back in the lab: raise **Field stress**, generate a new scene, switch between **1 pass / 3 passes** to show multi-frame confirmation. Then **Run Benchmark** and show the numbers on the **Validation** page.
-9. **Photo / Camera** mode → *Load sample photo pair* (or photograph a real shelf twice) to show it isn't tied to the synthetic renderer.
-
-Sample files for photo mode are served at `/samples/` (`rack-reference.jpg`, `rack-current.jpg`, `rack-sample-ledger.json`), plus `/samples/sample-inventory.csv` for **Ingest**.
-
----
-
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
+<br>
 
 ```
 src/
@@ -157,16 +186,37 @@ scripts/copy-ocr-assets.mjs   self-hosts the OCR engine
 netlify.toml                  build + SPA redirects + caching headers
 ```
 
-## Known limitations (honest engineering)
+</details>
 
-- Photo mode needs the reference and current photos taken from roughly the same position. Counting in real photos is approximate: it uses segmentation, an edge-density ratio, or the optional neural detector, and vision confidence is capped so a human verifies.
-- The COCO-SSD detector knows everyday object classes, not warehouse SKUs. A fine-tuned detector (YOLO-class) is the 75-day target.
-- There is no physical UAV integration yet. Flight, telemetry and the WH-01 warehouse are simulated and labelled as such.
-- The 3D twin needs WebGL (any modern desktop or phone browser). If WebGL is disabled, that page shows a notice and the rest of the app still works.
-- All state lives in the browser (localStorage). Use **Reset demo** on the Discrepancies page to start over.
+<details>
+<summary><b>More about the 3D digital twin</b></summary>
+<br>
 
-## Tech
+- The warehouse is generated from whatever is in the mission ledger: the demo WH-01 facility, or the rack you just scanned in the Live Vision Lab. Every rack, shelf and bin is placed from its zone, rack, shelf and bin number.
+- Bins glow by status (normal / warning / high risk / critical, with critical bins pulsing). Missing stock shows as a red "ghost" of the expected boxes. **Risk heat** shades every bin by its risk score.
+- **Launch UAV mission** flies a serpentine rack-face sweep. The camera cone and footprint are sized live from the deck's coverage model: change **stand-off D** or **HFOV** and the cone, the number of passes, the path length and the mission time re-plan instantly.
+- As the footprint covers a flagged bin it appears under **In-flight detections**. Click one to jump to its evidence.
+- **Follow UAV** gives a chase camera. Orbit, zoom and click any bin to see expected vs observed, the Live Vision evidence crop, and a link to the discrepancy.
 
-React 19 · TypeScript · Vite · Tailwind CSS 4 · three.js + React Three Fiber (3D twin) · Tesseract.js (WASM OCR) · TensorFlow.js (optional) · lucide-react. No backend: it deploys as a static site.
+</details>
 
-© 2026 Ahana Amlan Sahoo — AEROVUE, SEVA FIRST Innovation Challenge 2026.
+## Known limits
+
+- **Photos need a steady viewpoint.** The reference and current shots should be taken from roughly the same spot, and counts from real photos are approximate.
+- **The optional neural detector knows everyday objects, not warehouse SKUs.** A detector trained on real stock is the next big step.
+- **No physical drone is connected yet.**
+- **Your data stays in your browser.** Use **Reset Demo** on the Discrepancies page to start again.
+
+## Built with
+
+React 19, TypeScript, Vite, Tailwind CSS 4, three.js with React Three Fiber, Tesseract.js and TensorFlow.js. There is no backend.
+
+---
+
+<p align="center">
+  Made by <b>Ahana Amlan Sahoo</b><br>
+  <a href="https://ahana-sahoo-portfolio.vercel.app">Portfolio</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/ahana-amlan-sahoo-09b675340/">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="mailto:ahana.amlan@gmail.com">ahana.amlan@gmail.com</a>
+</p>
+<p align="center">© 2026 Ahana Amlan Sahoo</p>
