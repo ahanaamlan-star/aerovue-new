@@ -65,13 +65,9 @@ Findings are ranked by risk. If the same fault turns up in a second scan, it is 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["<b>Sense</b><br/>reference and<br/>current frames"] --> B["<b>Detect</b><br/>segment, count,<br/>read labels"]
-    B --> C["<b>Correlate</b><br/>objects to bins,<br/>bins to SKUs"]
-    C --> D["<b>Assess</b><br/>confidence across<br/>three passes"]
-    D --> E["<b>Decide</b><br/>risk, evidence,<br/>human sign-off"]
-```
+<p align="center">
+  <img src="docs/pipeline.svg" alt="How AeroVue works. Sense: reference and current frames. Detect: segment, count, read labels. Correlate: objects to bins, bins to SKUs. Assess: confidence over three passes. Decide: risk, evidence, human sign-off." width="100%">
+</p>
 
 | Score | Formula |
 |---|---|
